@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TradesPro — Plomería · HVAC · Eléctrico</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0f0f0f;
+  --bg2: #161616;
+  --bg3: #1e1e1e;
+  --bg4: #252525;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f0f0;
+  --text2: #9a9a9a;
+  --text3: #5a5a5a;
+  --accent: #25D366;
+  --accent2: #1aaa52;
+  --blue: #4f9cf9;
+  --amber: #f5a623;
+  --red: #f05050;
+  --hvac: #1D9E75;
+  --plum: #378ADD;
+  --elec: #BA7517;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px; min-width: 220px; background: var(--bg2);
+  border-right: 1px solid var(--border); display: flex; flex-direction: column;
+  padding: 0; height: 100vh; overflow: hidden;
+}
+.logo-area {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-name { font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; }
+.logo-sub { font-size: 10px; color: var(--text3); margin-top: 2px; font-family: 'DM Mono', monospace; }
+.logo-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 6px; }
+
+.nav { flex: 1; overflow-y: auto; padding: 10px 0; }
+.nav-section { font-size: 9px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; padding: 12px 20px 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 20px; font-size: 13px; color: var(--text2);
+  cursor: pointer; transition: all .15s; border-left: 2px solid transparent;
+}
+.nav-item:hover { color: var(--text); background: var(--bg3); }
+.nav-item.active { color: var(--text); background: var(--bg3); border-left-color: var(--accent); font-weight: 500; }
+.nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: .7; }
+.nav-item.active .nav-icon { opacity: 1; }
+
+.sidebar-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+.user-row { display: flex; align-items: center; gap: 10px; }
+.user-av {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent2), var(--hvac));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: white; flex-shrink: 0;
+}
+.user-name { font-size: 12px; font-weight: 500; color: var(--text); }
+.user-role { font-size: 10px; color: var(--text3); }
+
+/* MAIN */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar {
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  padding: 0 24px; height: 52px; display: flex; align-items: center;
+  justify-content: space-between; flex-shrink: 0;
+}
+.page-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.topbar-date { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+.content { flex: 1; overflow-y: auto; padding: 20px 24px; display: none; }
+.content.active { display: block; }
+
+/* COMPONENTS */
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 18px; }
+.metric {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px;
+}
+.metric-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.metric-value { font-size: 24px; font-weight: 600; color: var(--text); line-height: 1; }
+.metric-delta { font-size: 11px; color: var(--accent); margin-top: 4px; }
+.metric-delta.warn { color: var(--amber); }
+.metric-delta.danger { color: var(--red); }
+
+.section-title { font-size: 12px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px;
+}
+.two-col { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; margin-bottom: 12px; }
+.three-col { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-bottom: 12px; }
+
+.job-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.job-row:last-child { border-bottom: none; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-hvac { background: var(--hvac); }
+.dot-plum { background: var(--plum); }
+.dot-elec { background: var(--elec); }
+.job-info { flex: 1; }
+.job-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.job-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.badge {
+  font-size: 10px; padding: 3px 8px; border-radius: 20px; font-weight: 500;
+}
+.badge-active { background: rgba(29,158,117,.15); color: var(--hvac); }
+.badge-pending { background: rgba(245,166,35,.12); color: var(--amber); }
+.badge-done { background: rgba(255,255,255,.06); color: var(--text2); }
+.badge-hvac { background: rgba(29,158,117,.12); color: #5DCAA5; }
+.badge-plum { background: rgba(55,138,221,.12); color: #85B7EB; }
+.badge-elec { background: rgba(186,117,23,.12); color: #EF9F27; }
+.job-amount { font-size: 13px; font-weight: 600; color: var(--text); text-align: right; min-width: 64px; font-family: 'DM Mono', monospace; }
+
+.ai-bar {
+  background: rgba(29,158,117,.08); border: 1px solid rgba(29,158,117,.2);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  font-size: 12px; color: #5DCAA5; display: flex; gap: 10px;
+  align-items: flex-start; line-height: 1.5; margin-top: 10px;
+}
+.ai-bar a { color: var(--accent); text-decoration: underline; cursor: pointer; }
+
+/* BUTTONS */
+.btn {
+  padding: 7px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border2);
+  font-size: 12px; cursor: pointer; background: var(--bg3); color: var(--text);
+  font-family: 'DM Sans', sans-serif; transition: all .15s;
+}
+.btn:hover { background: var(--bg4); border-color: rgba(255,255,255,.2); }
+.btn-primary { background: var(--accent); color: #052e14; border-color: transparent; font-weight: 600; }
+.btn-primary:hover { background: var(--accent2); }
+.btn-ai { background: rgba(29,158,117,.15); color: #5DCAA5; border-color: rgba(29,158,117,.25); }
+.btn-ai:hover { background: rgba(29,158,117,.22); }
+.btn-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+
+/* FORM */
+.form-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+.form-group { display: flex; flex-direction: column; }
+.inp {
+  padding: 8px 10px; border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); font-size: 12px;
+  background: var(--bg3); color: var(--text);
+  font-family: 'DM Sans', sans-serif; width: 100%;
+}
+.inp:focus { outline: none; border-color: rgba(37,211,102,.4); }
+textarea.inp { resize: none; line-height: 1.5; }
+select.inp option { background: var(--bg3); }
+
+/* PIPELINE */
+.pipeline { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.pipeline-col { min-width: 160px; flex: 1; }
+.pipeline-header { font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; display: flex; justify-content: space-between; }
+.pipeline-count { background: var(--bg3); padding: 1px 7px; border-radius: 10px; font-size: 10px; color: var(--text2); }
+.pipeline-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+  margin-bottom: 6px; cursor: pointer; transition: border-color .15s;
+}
+.pipeline-card:hover { border-color: var(--border2); }
+.p-name { font-size: 12px; font-weight: 500; color: var(--text); }
+.p-val { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* WHATSAPP PHONE */
+.phone-wrap { background: var(--bg3); border-radius: var(--radius); padding: 12px; display: flex; justify-content: center; }
+.phone { width: 240px; background: #1a1a2e; border-radius: 14px; overflow: hidden; border: 1px solid var(--border2); }
+.phone-hdr { background: #075E54; padding: 10px 12px; display: flex; align-items: center; gap: 8px; }
+.phone-av { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #052e14; }
+.phone-name { font-size: 12px; font-weight: 500; color: white; }
+.phone-status { font-size: 10px; color: #B2DFDB; }
+.phone-msgs { padding: 10px 8px; display: flex; flex-direction: column; gap: 7px; min-height: 180px; max-height: 280px; overflow-y: auto; }
+.bubble { max-width: 88%; padding: 8px 11px; border-radius: 10px; font-size: 11px; line-height: 1.5; }
+.bubble.in { background: #2a2a3e; color: #e0e0e0; align-self: flex-start; border-bottom-left-radius: 3px; }
+.bubble.out { background: #005c4b; color: #d1f4e0; align-self: flex-end; border-bottom-right-radius: 3px; }
+.btime { font-size: 9px; color: rgba(255,255,255,.35); margin-top: 3px; text-align: right; }
+
+/* CALENDAR */
+.cal-wrap { overflow-x: auto; }
+.cal-head { display: grid; grid-template-columns: 44px repeat(5,1fr); gap: 4px; margin-bottom: 4px; }
+.cal-day { font-size: 11px; font-weight: 500; color: var(--text2); text-align: center; padding: 4px 0; }
+.cal-grid { display: grid; grid-template-columns: 44px repeat(5,1fr); gap: 4px; }
+.cal-time { font-size: 10px; color: var(--text3); text-align: right; padding-right: 6px; padding-top: 8px; font-family: 'DM Mono', monospace; }
+.slot {
+  height: 34px; border-radius: 5px; border: 1px solid var(--border);
+  background: var(--bg3); position: relative; cursor: pointer; transition: border-color .15s;
+}
+.slot:hover { border-color: var(--border2); }
+.slot.hvac { background: rgba(29,158,117,.15); border-color: rgba(29,158,117,.3); cursor: default; }
+.slot.plum { background: rgba(55,138,221,.12); border-color: rgba(55,138,221,.25); cursor: default; }
+.slot.elec { background: rgba(186,117,23,.12); border-color: rgba(186,117,23,.25); cursor: default; }
+.slot.suggest { border: 1.5px dashed rgba(29,158,117,.5); background: rgba(29,158,117,.07); }
+.slot.selected { border: 1.5px solid var(--accent); background: rgba(37,211,102,.1); }
+.slot-txt { font-size: 9px; font-weight: 500; padding: 3px 5px; line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.slot-txt.g { color: #5DCAA5; }
+.slot-txt.b { color: #85B7EB; }
+.slot-txt.a { color: #EF9F27; }
+
+/* CLIENT ROWS */
+.client-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.client-row:last-child { border-bottom: none; }
+.cl-left { display: flex; align-items: center; gap: 10px; }
+.av { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+.cl-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.cl-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.lang-badge { font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 500; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; }
+.lang-es { background: rgba(29,158,117,.15); color: #5DCAA5; }
+.lang-en { background: rgba(55,138,221,.15); color: #85B7EB; }
+.lang-unk { background: rgba(255,255,255,.07); color: var(--text2); }
+
+/* INVOICE ROWS */
+.inv-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.inv-row:last-child { border-bottom: none; }
+.inv-id { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--text3); }
+.inv-client { font-size: 13px; font-weight: 500; color: var(--text); }
+.inv-amount { font-size: 13px; font-weight: 600; font-family: 'DM Mono', monospace; }
+.paid { color: var(--accent); }
+.due { color: var(--amber); }
+.overdue { color: var(--red); }
+
+/* CHAT */
+.chat-wrap { display: flex; flex-direction: column; height: 400px; }
+.chat-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; padding: 4px 0; }
+.chat-msg { font-size: 12px; padding: 9px 12px; border-radius: var(--radius-sm); line-height: 1.55; }
+.chat-msg.bot { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+.chat-msg.user { background: rgba(29,158,117,.12); color: #5DCAA5; border: 1px solid rgba(29,158,117,.2); text-align: right; }
+.chat-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chat-input-row { display: flex; gap: 8px; }
+.chat-input-row input { flex: 1; }
+
+/* TECH ROWS */
+.tech-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.tech-row:last-child { border-bottom: none; }
+.tech-left { display: flex; align-items: center; gap: 10px; }
+.badge-free { background: rgba(29,158,117,.12); color: #5DCAA5; font-size: 10px; padding: 3px 8px; border-radius: 20px; font-weight: 500; }
+.badge-busy { background: rgba(255,255,255,.06); color: var(--text2); font-size: 10px; padding: 3px 8px; border-radius: 20px; font-weight: 500; }
+
+/* LEGEND */
+.legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text3); }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+/* TOGGLE */
+.toggle { width: 36px; height: 20px; border-radius: 10px; cursor: pointer; position: relative; transition: background .2s; flex-shrink: 0; }
+.toggle.on { background: var(--accent); }
+.toggle.off { background: var(--bg4); border: 1px solid var(--border2); }
+.toggle::after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: white; top: 3px; transition: left .2s; }
+.toggle.on::after { left: 19px; }
+.toggle.off::after { left: 3px; }
+.toggle.off { }
+
+/* CONFIRM CARD */
+.confirm-card { background: var(--bg3); border: 1px solid rgba(29,158,117,.3); border-radius: var(--radius); padding: 14px 16px; margin-top: 10px; display: none; }
+.confirm-card.show { display: block; }
+.confirm-row { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.confirm-row:last-of-type { border-bottom: none; }
+.c-lbl { color: var(--text3); }
+.c-val { font-weight: 500; color: var(--text); }
+.wa-preview { background: var(--bg); border-radius: var(--radius-sm); padding: 10px 12px; margin-top: 10px; }
+.wa-preview-lbl { font-size: 10px; color: var(--text3); margin-bottom: 5px; }
+.wa-preview-txt { font-size: 12px; color: var(--text); line-height: 1.6; }
+
+/* SPINNER */
+.spinner { display: none; font-size: 11px; color: var(--text3); margin: 4px 0; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+/* TABLE */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th { text-align: left; color: var(--text3); font-weight: 400; padding: 6px 10px; border-bottom: 1px solid var(--border); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+.data-table td { padding: 9px 10px; color: var(--text); border-bottom: 1px solid var(--border); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg3); }
+
+/* TOAST */
+.global-toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: #052e14; font-size: 12px; font-weight: 600;
+  padding: 8px 20px; border-radius: 20px; opacity: 0;
+  transition: opacity .3s; pointer-events: none; z-index: 9999;
+}
+.global-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="global-toast" id="gtoast"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo-area">
+    <div class="logo-name"><span class="logo-dot"></span>TradesPro</div>
+    <div class="logo-sub">PLOMERÍA · HVAC · ELÉCTRICO</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="showSection('dashboard',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".8"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".3"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" onclick="showSection('trabajos',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="2" rx="1" fill="currentColor" opacity=".7"/><rect x="2" y="7" width="9" height="2" rx="1" fill="currentColor" opacity=".5"/><rect x="2" y="11" width="11" height="2" rx="1" fill="currentColor" opacity=".4"/></svg>
+      Trabajos
+    </div>
+    <div class="nav-item" onclick="showSection('clientes',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" fill="currentColor" opacity=".7"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".5"/></svg>
+      Clientes
+    </div>
+    <div class="nav-section">Ventas</div>
+    <div class="nav-item" onclick="showSection('estimados',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="1" width="12" height="14" rx="2" stroke="currentColor" stroke-width="1.2" opacity=".6"/><path d="M5 5h6M5 8h6M5 11h4" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".7"/></svg>
+      Estimados
+    </div>
+    <div class="nav-item" onclick="showSection('facturas',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2" opacity=".6"/><path d="M5.5 8.5L7.5 10.5L11 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/></svg>
+      Facturas
+    </div>
+    <div class="nav-item" onclick="showSection('pipeline',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="3" height="10" rx="1" fill="currentColor" opacity=".4"/><rect x="6" y="5" width="3" height="8" rx="1" fill="currentColor" opacity=".6"/><rect x="11" y="1" width="3" height="12" rx="1" fill="currentColor" opacity=".8"/></svg>
+      Pipeline
+    </div>
+    <div class="nav-section">Operaciones</div>
+    <div class="nav-item" onclick="showSection('agenda',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.2" opacity=".6"/><path d="M1 7h14" stroke="currentColor" stroke-width="1" opacity=".4"/><rect x="5" y="1" width="2" height="4" rx="1" fill="currentColor" opacity=".7"/><rect x="9" y="1" width="2" height="4" rx="1" fill="currentColor" opacity=".7"/></svg>
+      Agenda
+    </div>
+    <div class="nav-item" onclick="showSection('whatsapp',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M13 8c0 2.76-2.24 5-5 5a4.97 4.97 0 01-2.45-.64L3 13l.64-2.55A4.97 4.97 0 013 8c0-2.76 2.24-5 5-5s5 2.24 5 5z" stroke="currentColor" stroke-width="1.2" opacity=".7"/></svg>
+      WhatsApp
+    </div>
+    <div class="nav-section">IA</div>
+    <div class="nav-item" onclick="showSection('asistente',this)">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2" opacity=".6"/><circle cx="8" cy="8" r="2.5" fill="currentColor" opacity=".8"/></svg>
+      Asistente IA
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-av">JM</div>
+      <div><div class="user-name">Juan Martínez</div><div class="user-role">Administrador</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="topbar-right">
+      <span class="topbar-date">Vie 03 ABR 2026</span>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="content active" id="sec-dashboard">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Ingresos del mes</div><div class="metric-value">$18,450</div><div class="metric-delta">↑ 12% vs mes anterior</div></div>
+      <div class="metric"><div class="metric-label">Trabajos activos</div><div class="metric-value">7</div><div class="metric-delta">3 pendientes</div></div>
+      <div class="metric"><div class="metric-label">Estimados enviados</div><div class="metric-value">12</div><div class="metric-delta warn">5 sin respuesta</div></div>
+      <div class="metric"><div class="metric-label">Por cobrar</div><div class="metric-value">$4,200</div><div class="metric-delta danger">2 vencidas</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="section-title">Trabajos recientes</div>
+        <div class="job-row"><div class="dot dot-hvac"></div><div class="job-info"><div class="job-name">Reemplazo A/C central</div><div class="job-sub">Carlos Méndez · Luis R.</div></div><span class="badge badge-active">En curso</span><div class="job-amount">$3,800</div></div>
+        <div class="job-row"><div class="dot dot-plum"></div><div class="job-info"><div class="job-name">Reparación tubería</div><div class="job-sub">Ana García · Pedro M.</div></div><span class="badge badge-pending">Pendiente</span><div class="job-amount">$950</div></div>
+        <div class="job-row"><div class="dot dot-elec"></div><div class="job-info"><div class="job-name">Panel eléctrico 200A</div><div class="job-sub">Roberto Silva · Jorge L.</div></div><span class="badge badge-done">Completado</span><div class="job-amount">$2,200</div></div>
+        <div class="job-row"><div class="dot dot-hvac"></div><div class="job-info"><div class="job-name">Mantenimiento HVAC anual</div><div class="job-sub">María López · Luis R.</div></div><span class="badge badge-pending">Pendiente</span><div class="job-amount">$280</div></div>
+        <div class="ai-bar">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;margin-top:1px;"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2.5" fill="currentColor"/></svg>
+          Carlos Méndez lleva 12 días sin pagar #INV-041 ($3,800). <a onclick="showSection('whatsapp',document.querySelector('[onclick*=whatsapp]'))">Enviar recordatorio por WhatsApp →</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">Agenda hoy</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;gap:10px;align-items:flex-start;"><div style="font-size:11px;color:var(--text3);min-width:48px;font-family:'DM Mono',monospace;padding-top:2px;">8:00 AM</div><div style="width:3px;border-radius:2px;background:var(--plum);min-height:38px;flex-shrink:0;"></div><div><div style="font-size:12px;font-weight:500;color:var(--text);">Ana García — Tubería</div><div style="font-size:11px;color:var(--text3);margin-top:1px;">Pedro M. · 456 Av. Central · ~3h</div></div></div>
+          <div style="display:flex;gap:10px;align-items:flex-start;"><div style="font-size:11px;color:var(--text3);min-width:48px;font-family:'DM Mono',monospace;padding-top:2px;">10:30 AM</div><div style="width:3px;border-radius:2px;background:var(--hvac);min-height:38px;flex-shrink:0;"></div><div><div style="font-size:12px;font-weight:500;color:var(--text);">Carlos Méndez — A/C</div><div style="font-size:11px;color:var(--text3);margin-top:1px;">Luis R. · 123 Calle Roble · ~5h</div></div></div>
+          <div style="display:flex;gap:10px;align-items:flex-start;"><div style="font-size:11px;color:var(--text3);min-width:48px;font-family:'DM Mono',monospace;padding-top:2px;">1:00 PM</div><div style="width:3px;border-radius:2px;background:var(--elec);min-height:38px;flex-shrink:0;"></div><div><div style="font-size:12px;font-weight:500;color:var(--text);">Sandra Torres — GFCI</div><div style="font-size:11px;color:var(--text3);margin-top:1px;">Jorge L. · Blvd Norte 45 · ~2h</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRABAJOS -->
+  <div class="content" id="sec-trabajos">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="section-title" style="margin:0;">Todos los trabajos</div>
+      <button class="btn btn-primary">+ Nuevo trabajo</button>
+    </div>
+    <div class="card">
+      <table class="data-table">
+        <thead><tr><th>Tipo</th><th>Cliente</th><th>Trabajo</th><th>Técnico</th><th>Estado</th><th>Monto</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-hvac">HVAC</span></td><td>Carlos Méndez</td><td>Reemplazo A/C central</td><td>Luis R.</td><td><span class="badge badge-active">En curso</span></td><td class="job-amount">$3,800</td></tr>
+          <tr><td><span class="badge badge-plum">Plomería</span></td><td>Ana García</td><td>Reparación tubería principal</td><td>Pedro M.</td><td><span class="badge badge-pending">Pendiente</span></td><td class="job-amount">$950</td></tr>
+          <tr><td><span class="badge badge-elec">Eléctrico</span></td><td>Roberto Silva</td><td>Panel eléctrico 200A</td><td>Jorge L.</td><td><span class="badge badge-done">Completado</span></td><td class="job-amount">$2,200</td></tr>
+          <tr><td><span class="badge badge-hvac">HVAC</span></td><td>María López</td><td>Mantenimiento anual HVAC</td><td>Luis R.</td><td><span class="badge badge-pending">Pendiente</span></td><td class="job-amount">$280</td></tr>
+          <tr><td><span class="badge badge-elec">Eléctrico</span></td><td>Sandra Torres</td><td>Instalación tomacorrientes GFCI</td><td>Jorge L.</td><td><span class="badge badge-active">En curso</span></td><td class="job-amount">$600</td></tr>
+          <tr><td><span class="badge badge-plum">Plomería</span></td><td>Luis Fernández</td><td>Calentador de agua 50 gal</td><td>Pedro M.</td><td><span class="badge badge-done">Completado</span></td><td class="job-amount">$1,350</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CLIENTES -->
+  <div class="content" id="sec-clientes">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="section-title" style="margin:0;">CRM — Clientes</div>
+      <button class="btn btn-primary">+ Agregar cliente</button>
+    </div>
+    <div class="card">
+      <div class="client-row"><div class="cl-left"><div class="av" style="background:rgba(29,158,117,.2);color:#5DCAA5;">CM</div><div><div class="cl-name">Carlos Méndez</div><div class="cl-sub">HVAC · 3 trabajos · ⭐ 4.8</div></div></div><span class="lang-badge lang-es" onclick="toggleClientLang(this)">ES Español</span></div>
+      <div class="client-row"><div class="cl-left"><div class="av" style="background:rgba(55,138,221,.2);color:#85B7EB;">AG</div><div><div class="cl-name">Ana García</div><div class="cl-sub">Plomería · 2 trabajos · ⭐ 4.9</div></div></div><span class="lang-badge lang-es" onclick="toggleClientLang(this)">ES Español</span></div>
+      <div class="client-row"><div class="cl-left"><div class="av" style="background:rgba(186,117,23,.2);color:#EF9F27;">RS</div><div><div class="cl-name">Robert Silva</div><div class="cl-sub">Eléctrico · 1 trabajo · ⭐ 5.0</div></div></div><span class="lang-badge lang-en" onclick="toggleClientLang(this)">EN English</span></div>
+      <div class="client-row"><div class="cl-left"><div class="av" style="background:rgba(240,80,80,.15);color:#f07070;">ML</div><div><div class="cl-name">María López</div><div class="cl-sub">HVAC · 4 trabajos · ⭐ 4.7</div></div></div><span class="lang-badge lang-es" onclick="toggleClientLang(this)">ES Español</span></div>
+      <div class="client-row"><div class="cl-left"><div class="av" style="background:rgba(79,156,249,.2);color:#4f9cf9;">JR</div><div><div class="cl-name">John Reynolds</div><div class="cl-sub">HVAC · 2 trabajos · ⭐ 4.6</div></div></div><span class="lang-badge lang-en" onclick="toggleClientLang(this)">EN English</span></div>
+    </div>
+    <div class="ai-bar">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;margin-top:1px;"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2.5" fill="currentColor"/></svg>
+      María López no ha tenido mantenimiento HVAC en 11 meses. Candidata para oferta preventiva. <a onclick="showSection('whatsapp',document.querySelector('[onclick*=whatsapp]'))">Enviar oferta por WhatsApp →</a>
+    </div>
+  </div>
+
+  <!-- ESTIMADOS -->
+  <div class="content" id="sec-estimados">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="section-title" style="margin:0;">Nuevo estimado</div>
+      <button class="btn btn-ai" onclick="generateEstimate()">✦ Generar con IA</button>
+    </div>
+    <div class="card">
+      <div class="three-col" style="margin-bottom:10px;">
+        <div class="form-group"><div class="form-label">Cliente</div><input class="inp" value="Carlos Méndez"/></div>
+        <div class="form-group"><div class="form-label">Tipo de servicio</div><select class="inp"><option>HVAC</option><option>Plomería</option><option>Eléctrico</option></select></div>
+        <div class="form-group"><div class="form-label">Dirección</div><input class="inp" value="123 Calle Roble, Orlando FL"/></div>
+      </div>
+      <table class="data-table" style="margin-bottom:10px;">
+        <thead><tr><th>Descripción</th><th>Cant.</th><th>Precio unit.</th><th>Total</th></tr></thead>
+        <tbody>
+          <tr><td>Unidad A/C Carrier 3 ton 16 SEER</td><td>1</td><td>$2,200</td><td>$2,200</td></tr>
+          <tr><td>Mano de obra instalación</td><td>8h</td><td>$95</td><td>$760</td></tr>
+          <tr><td>Lineset cobre 25ft + materiales</td><td>1</td><td>$340</td><td>$340</td></tr>
+          <tr><td>Thermostat inteligente Nest</td><td>1</td><td>$180</td><td>$180</td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex;justify-content:flex-end;gap:20px;font-size:12px;padding:8px 10px;background:var(--bg3);border-radius:var(--radius-sm);">
+        <span style="color:var(--text2);">Subtotal: $3,480</span>
+        <span style="color:var(--text2);">Tax 7%: $243.60</span>
+        <span style="font-weight:600;font-family:'DM Mono',monospace;">Total: $3,723.60</span>
+      </div>
+      <div class="ai-bar" style="margin-top:10px;">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;margin-top:1px;"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2.5" fill="currentColor"/></svg>
+        Precio en percentil 72 para esta zona. Puedes bajar $180 para ser más competitivo sin afectar margen.
+      </div>
+      <div class="btn-row" style="margin-top:10px;"><button class="btn">Guardar borrador</button><button class="btn btn-primary">Enviar al cliente</button></div>
+    </div>
+  </div>
+
+  <!-- FACTURAS -->
+  <div class="content" id="sec-facturas">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="section-title" style="margin:0;">Facturas</div>
+      <button class="btn btn-primary">+ Nueva factura</button>
+    </div>
+    <div class="metrics" style="grid-template-columns:repeat(3,1fr);">
+      <div class="metric"><div class="metric-label">Cobrado este mes</div><div class="metric-value">$14,250</div></div>
+      <div class="metric"><div class="metric-label">Por cobrar</div><div class="metric-value" style="color:var(--amber);">$4,200</div></div>
+      <div class="metric"><div class="metric-label">Vencidas</div><div class="metric-value" style="color:var(--red);">$1,150</div></div>
+    </div>
+    <div class="card">
+      <div class="inv-row"><div><div class="inv-id">#INV-044</div><div class="inv-client">Sandra Torres · Eléctrico</div></div><div class="inv-amount paid">$600 — Pagado</div></div>
+      <div class="inv-row"><div><div class="inv-id">#INV-043</div><div class="inv-client">Ana García · Plomería</div></div><div class="inv-amount due">$950 — Vence 10 abr</div></div>
+      <div class="inv-row"><div><div class="inv-id">#INV-042</div><div class="inv-client">Luis Fernández · Plomería</div></div><div class="inv-amount paid">$1,350 — Pagado</div></div>
+      <div class="inv-row"><div><div class="inv-id">#INV-041</div><div class="inv-client">Carlos Méndez · HVAC</div></div><div class="inv-amount overdue">$3,800 — VENCIDA</div></div>
+      <div class="inv-row"><div><div class="inv-id">#INV-040</div><div class="inv-client">Roberto Silva · Eléctrico</div></div><div class="inv-amount paid">$2,200 — Pagado</div></div>
+      <div class="ai-bar" style="margin-top:10px;">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;margin-top:1px;"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2.5" fill="currentColor"/></svg>
+        #INV-041 lleva 12 días vencida. Activar recordatorio automático por WhatsApp. <a onclick="showSection('whatsapp',document.querySelector('[onclick*=whatsapp]'))">Ir a WhatsApp →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="content" id="sec-pipeline">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="section-title" style="margin:0;">Pipeline de ventas</div>
+      <button class="btn btn-ai" onclick="showSection('asistente',document.querySelector('[onclick*=asistente]'));setTimeout(()=>{document.getElementById('chat-input').value='¿Cómo mejorar mi tasa de cierre de estimados HVAC?';},200)">✦ Consejos IA →</button>
+    </div>
+    <div class="pipeline">
+      <div class="pipeline-col"><div class="pipeline-header">Leads <span class="pipeline-count">3</span></div>
+        <div class="pipeline-card"><div class="p-name">Jorge Ramos</div><div class="p-val">A/C nuevo · $4,500</div><div style="margin-top:5px;"><span class="badge badge-hvac">HVAC</span></div></div>
+        <div class="pipeline-card"><div class="p-name">Patricia Núñez</div><div class="p-val">Tubería · $700</div><div style="margin-top:5px;"><span class="badge badge-plum">Plomería</span></div></div>
+        <div class="pipeline-card"><div class="p-name">Empresa ABC</div><div class="p-val">Mantenimiento · $1,200</div><div style="margin-top:5px;"><span class="badge badge-hvac">HVAC</span></div></div>
+      </div>
+      <div class="pipeline-col"><div class="pipeline-header">Estimado enviado <span class="pipeline-count">2</span></div>
+        <div class="pipeline-card"><div class="p-name">Ana García</div><div class="p-val">Panel 100A · $950</div><div style="margin-top:5px;"><span class="badge badge-elec">Eléctrico</span></div></div>
+        <div class="pipeline-card"><div class="p-name">Carlos Méndez</div><div class="p-val">Reemplazo A/C · $3,724</div><div style="margin-top:5px;"><span class="badge badge-hvac">HVAC</span></div></div>
+      </div>
+      <div class="pipeline-col"><div class="pipeline-header">Aprobado <span class="pipeline-count">2</span></div>
+        <div class="pipeline-card"><div class="p-name">María López</div><div class="p-val">Mant. anual · $280</div><div style="margin-top:5px;"><span class="badge badge-hvac">HVAC</span></div></div>
+        <div class="pipeline-card"><div class="p-name">Robert Silva</div><div class="p-val">Tomacorrientes · $600</div><div style="margin-top:5px;"><span class="badge badge-elec">Eléctrico</span></div></div>
+      </div>
+      <div class="pipeline-col"><div class="pipeline-header">En ejecución <span class="pipeline-count">2</span></div>
+        <div class="pipeline-card"><div class="p-name">Sandra Torres</div><div class="p-val">GFCI · $600</div><div style="margin-top:5px;"><span class="badge badge-elec">Eléctrico</span></div></div>
+        <div class="pipeline-card"><div class="p-name">Carlos Méndez</div><div class="p-val">A/C · $3,800</div><div style="margin-top:5px;"><span class="badge badge-hvac">HVAC</span></div></div>
+      </div>
+      <div class="pipeline-col"><div class="pipeline-header">Cerrado <span class="pipeline-count">2</span></div>
+        <div class="pipeline-card"><div class="p-name">Luis Fernández</div><div class="p-val">Calentador · $1,350</div><div style="margin-top:5px;"><span class="badge badge-plum">Plomería</span></div></div>
+        <div class="pipeline-card"><div class="p-name">Robert Silva</div><div class="p-val">Panel · $2,200</div><div style="margin-top:5px;"><span class="badge badge-elec">Eléctrico</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AGENDA -->
+  <div class="content" id="sec-agenda">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="section-title" style="margin:0;">Agenda — Semana 3–7 abril</div>
+      <button class="btn btn-primary" onclick="scheduleWithAI()">✦ Programar con IA</button>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="cal-wrap">
+          <div class="cal-head">
+            <div></div>
+            <div class="cal-day">Lun 3</div><div class="cal-day">Mar 4</div>
+            <div class="cal-day">Mié 5</div><div class="cal-day">Jue 6</div><div class="cal-day">Vie 7</div>
+          </div>
+          <div class="cal-grid">
+            <div class="cal-time">8 AM</div>
+            <div class="slot hvac"><div class="slot-txt g">Luis R. — A/C</div></div>
+            <div class="slot" onclick="selectAgendaSlot(this,'Mar 4','8:00 AM')"></div>
+            <div class="slot plum"><div class="slot-txt b">Pedro M. — Tubería</div></div>
+            <div class="slot" onclick="selectAgendaSlot(this,'Jue 6','8:00 AM')"></div>
+            <div class="slot elec"><div class="slot-txt a">Jorge L. — Panel</div></div>
+
+            <div class="cal-time">10 AM</div>
+            <div class="slot hvac"><div class="slot-txt g">Luis R. — A/C</div></div>
+            <div class="slot suggest" id="suggest-mar-10" onclick="selectAgendaSlot(this,'Mar 4','10:00 AM')"><div class="slot-txt g">✦ Sugerido</div></div>
+            <div class="slot" onclick="selectAgendaSlot(this,'Mié 5','10:00 AM')"></div>
+            <div class="slot plum"><div class="slot-txt b">Pedro M. — HVAC</div></div>
+            <div class="slot" onclick="selectAgendaSlot(this,'Vie 7','10:00 AM')"></div>
+
+            <div class="cal-time">12 PM</div>
+            <div class="slot" onclick="selectAgendaSlot(this,'Lun 3','12:00 PM')"></div>
+            <div class="slot plum"><div class="slot-txt b">Pedro M. — Calent.</div></div>
+            <div class="slot elec"><div class="slot-txt a">Jorge L. — GFCI</div></div>
+            <div class="slot" onclick="selectAgendaSlot(this,'Jue 6','12:00 PM')"></div>
+            <div class="slot suggest" onclick="selectAgendaSlot(this,'Vie 7','12:00 PM')"><div class="slot-txt g">✦ Sugerido</div></div>
+
+            <div class="cal-time">2 PM</div>
+            <div class="slot hvac"><div class="slot-txt g">Luis R. — López</div></div>
+            <div class="slot" onclick="selectAgendaSlot(this,'Mar 4','2:00 PM')"></div>
+            <div class="slot" onclick="selectAgendaSlot(this,'Mié 5','2:00 PM')"></div>
+            <div class="slot elec"><div class="slot-txt a">Jorge L. — Tomac.</div></div>
+            <div class="slot" onclick="selectAgendaSlot(this,'Vie 7','2:00 PM')"></div>
+          </div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(29,158,117,.3);border:1px solid rgba(29,158,117,.4);"></div>HVAC</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(55,138,221,.2);border:1px solid rgba(55,138,221,.3);"></div>Plomería</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(186,117,23,.15);border:1px solid rgba(186,117,23,.3);"></div>Eléctrico</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(29,158,117,.07);border:1.5px dashed rgba(29,158,117,.5);"></div>IA sugiere</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="section-title">Técnicos hoy</div>
+          <div class="tech-row"><div class="tech-left"><div class="av" style="background:rgba(29,158,117,.2);color:#5DCAA5;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;">LR</div><div><div style="font-size:13px;font-weight:500;color:var(--text);">Luis R.</div><div style="font-size:11px;color:var(--text3);">HVAC · 2 trabajos</div></div></div><span class="badge-busy">Hasta 3 PM</span></div>
+          <div class="tech-row"><div class="tech-left"><div class="av" style="background:rgba(55,138,221,.2);color:#85B7EB;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;">PM</div><div><div style="font-size:13px;font-weight:500;color:var(--text);">Pedro M.</div><div style="font-size:11px;color:var(--text3);">Plomería · 1 trabajo</div></div></div><span class="badge-free">Libre 1 PM</span></div>
+          <div class="tech-row"><div class="tech-left"><div class="av" style="background:rgba(186,117,23,.2);color:#EF9F27;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;">JL</div><div><div style="font-size:13px;font-weight:500;color:var(--text);">Jorge L.</div><div style="font-size:11px;color:var(--text3);">Eléctrico · 1 trabajo</div></div></div><span class="badge-free">Libre 3 PM</span></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Sin asignar</div>
+          <div class="job-row" style="cursor:pointer;" onclick="document.getElementById('agenda-job').value='Jorge Ramos — A/C 3 ton'"><div class="dot dot-hvac"></div><div class="job-info"><div class="job-name">Jorge Ramos</div><div class="job-sub">A/C 3 ton · ~4h</div></div><span class="badge badge-hvac">HVAC</span></div>
+          <div class="job-row" style="cursor:pointer;" onclick="document.getElementById('agenda-job').value='Patricia Núñez — Tubería'"><div class="dot dot-plum"></div><div class="job-info"><div class="job-name">Patricia Núñez</div><div class="job-sub">Tubería · ~2h</div></div><span class="badge badge-plum">Plomería</span></div>
+          <div class="job-row" style="cursor:pointer;" onclick="document.getElementById('agenda-job').value='Empresa ABC — Mant. eléctrico'"><div class="dot dot-elec"></div><div class="job-info"><div class="job-name">Empresa ABC</div><div class="job-sub">Mant. eléctrico · ~3h</div></div><span class="badge badge-elec">Eléctrico</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Programar trabajo</div>
+      <div class="three-col" style="margin-bottom:8px;">
+        <div class="form-group"><div class="form-label">Trabajo</div><input class="inp" id="agenda-job" value="Jorge Ramos — A/C 3 ton"/></div>
+        <div class="form-group"><div class="form-label">Horario seleccionado</div><input class="inp" id="agenda-slot" value="Mar 4 · 10:00 AM" readonly/></div>
+        <div class="form-group"><div class="form-label">Técnico</div><select class="inp" id="agenda-tech"><option>Luis R. (HVAC)</option><option>Pedro M. (Plomería)</option><option>Jorge L. (Eléctrico)</option></select></div>
+      </div>
+      <div class="three-col" style="margin-bottom:8px;">
+        <div class="form-group"><div class="form-label">Duración</div><select class="inp" id="agenda-dur"><option>2 horas</option><option selected>4 horas</option><option>6 horas</option><option>Todo el día</option></select></div>
+        <div class="form-group"><div class="form-label">Notificar por</div><select class="inp"><option>WhatsApp + SMS</option><option>Solo WhatsApp</option><option>Sin notificar</option></select></div>
+        <div class="form-group"><div class="form-label">Idioma del cliente</div><select class="inp" id="agenda-lang"><option value="es">Español</option><option value="en">English</option></select></div>
+      </div>
+      <div id="spinner-agenda" class="spinner">✦ Generando confirmación...</div>
+      <div class="confirm-card" id="agenda-confirm">
+        <div class="confirm-row"><span class="c-lbl">Trabajo</span><span class="c-val" id="ac-job">—</span></div>
+        <div class="confirm-row"><span class="c-lbl">Técnico</span><span class="c-val" id="ac-tech">—</span></div>
+        <div class="confirm-row"><span class="c-lbl">Fecha y hora</span><span class="c-val" id="ac-slot">—</span></div>
+        <div class="wa-preview"><div class="wa-preview-lbl">Mensaje WhatsApp al cliente</div><div class="wa-preview-txt" id="ac-msg">—</div></div>
+        <div class="btn-row"><button class="btn" onclick="document.getElementById('agenda-confirm').classList.remove('show')">Cancelar</button><button class="btn btn-primary" onclick="confirmAgenda()">Confirmar y notificar</button></div>
+      </div>
+      <div class="btn-row" style="margin-top:6px;"><button class="btn btn-ai" onclick="scheduleWithAI()">✦ Programar con IA</button></div>
+    </div>
+  </div>
+
+  <!-- WHATSAPP -->
+  <div class="content" id="sec-whatsapp">
+    <div class="two-col">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="section-title">Disparadores automáticos</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);"><div><div style="font-size:13px;font-weight:500;color:var(--text);">Estimado enviado</div><div style="font-size:11px;color:var(--text3);">Notifica al cliente al enviar cotización</div></div><div class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);"><div><div style="font-size:13px;font-weight:500;color:var(--text);">Trabajo confirmado</div><div style="font-size:11px;color:var(--text3);">Confirma fecha y técnico asignado</div></div><div class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);"><div><div style="font-size:13px;font-weight:500;color:var(--text);">Técnico en camino</div><div style="font-size:11px;color:var(--text3);">Avisa 30 min antes de llegada</div></div><div class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);"><div><div style="font-size:13px;font-weight:500;color:var(--text);">Factura vencida</div><div style="font-size:11px;color:var(--text3);">Recordatorio a los 7, 14 y 30 días</div></div><div class="toggle on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);"><div><div style="font-size:13px;font-weight:500;color:var(--text);">Mantenimiento preventivo</div><div style="font-size:11px;color:var(--text3);">Campaña a clientes inactivos +11 meses</div></div><div class="toggle off" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;"><div><div style="font-size:13px;font-weight:500;color:var(--text);">Solicitar reseña Google</div><div style="font-size:11px;color:var(--text3);">Post trabajo completado con 5 estrellas</div></div><div class="toggle off" onclick="this.classList.toggle('on');this.classList.toggle('off')"></div></div>
+        </div>
+        <div class="card">
+          <div class="section-title">Detección de idioma</div>
+          <div id="wa-client-langs">
+            <div class="client-row"><div class="cl-left"><div class="av" style="background:rgba(29,158,117,.2);color:#5DCAA5;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;">CM</div><div><div class="cl-name" style="font-size:12px;">Carlos Méndez</div></div></div><span class="lang-badge lang-es" id="wabadge-CM" onclick="toggleClientLang(this)">ES</span></div>
+            <div class="client-row"><div class="cl-left"><div class="av" style="background:rgba(55,138,221,.2);color:#85B7EB;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;">AG</div><div><div class="cl-name" style="font-size:12px;">Ana García</div></div></div><span class="lang-badge lang-es" id="wabadge-AG" onclick="toggleClientLang(this)">ES</span></div>
+            <div class="client-row"><div class="cl-left"><div class="av" style="background:rgba(186,117,23,.2);color:#EF9F27;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;">RS</div><div><div class="cl-name" style="font-size:12px;">Robert Silva</div></div></div><span class="lang-badge lang-en" id="wabadge-RS" onclick="toggleClientLang(this)">EN</span></div>
+            <div class="client-row"><div class="cl-left"><div class="av" style="background:rgba(79,156,249,.2);color:#4f9cf9;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;">JR</div><div><div class="cl-name" style="font-size:12px;">John Reynolds</div></div></div><span class="lang-badge lang-en" id="wabadge-JR" onclick="toggleClientLang(this)">EN</span></div>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-top:8px;line-height:1.5;">Claude detecta el idioma automáticamente cuando el cliente responde y actualiza su perfil.</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="section-title">Simular respuesta / enviar mensaje</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="form-group"><div class="form-label">Cliente</div>
+              <select class="inp" id="wa-client" onchange="onWaClientChange()">
+                <option value="Carlos Méndez|es">Carlos Méndez</option>
+                <option value="Ana García|es">Ana García</option>
+                <option value="Robert Silva|en">Robert Silva</option>
+                <option value="María López|es">María López</option>
+                <option value="John Reynolds|en">John Reynolds</option>
+              </select>
+            </div>
+            <div class="form-group"><div class="form-label">Mensaje del cliente (simulación de respuesta)</div>
+              <textarea class="inp" id="wa-sim-msg" rows="2" placeholder="Escribe como si fueras el cliente...">Ok perfecto, ¿a qué hora llegan mañana?</textarea>
+            </div>
+            <button class="btn btn-ai" onclick="simulateWaReply()" style="align-self:flex-start;">✦ Detectar idioma y responder</button>
+            <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:8px;">
+              <div class="form-group" style="margin-bottom:6px;"><div class="form-label">Tipo de mensaje a enviar</div>
+                <select class="inp" id="wa-type"><option>Recordatorio de pago</option><option>Confirmación de cita</option><option>Estimado listo</option><option>Técnico en camino</option><option>Trabajo completado</option></select>
+              </div>
+              <textarea class="inp" id="wa-msg" rows="3" placeholder="Genera con IA o escribe manualmente..."></textarea>
+              <div id="spinner-wa" class="spinner">✦ Generando mensaje...</div>
+              <div class="btn-row"><button class="btn btn-ai" onclick="generateWaMsg()">✦ Generar con IA</button><button class="btn btn-primary" onclick="sendWaMsg()">Enviar por WhatsApp</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">Conversación</div>
+          <div class="phone-wrap">
+            <div class="phone">
+              <div class="phone-hdr"><div class="phone-av">TP</div><div><div class="phone-name">TradesPro</div><div class="phone-status" id="wa-lang-status">Español detectado</div></div></div>
+              <div class="phone-msgs" id="wa-msgs">
+                <div class="bubble in">Hola Carlos, tu factura #INV-041 por $3,800 vence el 15 abr. Paga en: tradespro.app/pay/041<div class="btime">9:00 AM ✓✓</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASISTENTE IA -->
+  <div class="content" id="sec-asistente">
+    <div class="card" style="max-width:700px;margin:0 auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div class="section-title" style="margin:0;">Asistente IA — TradesPro</div>
+        <span style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;">Claude · claude-sonnet-4</span>
+      </div>
+      <div class="chat-wrap">
+        <div class="chat-msgs" id="chat-msgs">
+          <div class="chat-msg bot">Hola, soy tu asistente de TradesPro. Puedo ayudarte con cobros, estimados, precios de mercado, estrategias para conseguir más clientes, análisis de tu negocio y más. ¿En qué te ayudo?</div>
+        </div>
+        <div class="chat-quick">
+          <button class="btn" style="font-size:11px;padding:5px 10px;" onclick="askAI('¿Cuáles son mis trabajos más rentables este mes?')">Trabajos más rentables</button>
+          <button class="btn" style="font-size:11px;padding:5px 10px;" onclick="askAI('Redacta un mensaje de cobro amable para Carlos Méndez por $3,800 vencidos')">Mensaje de cobro</button>
+          <button class="btn" style="font-size:11px;padding:5px 10px;" onclick="askAI('¿Cómo consigo más clientes de HVAC en Orlando, FL?')">Más clientes HVAC</button>
+          <button class="btn" style="font-size:11px;padding:5px 10px;" onclick="askAI('Genera un estimado para instalar calentador de agua 50 galones')">Generar estimado</button>
+          <button class="btn" style="font-size:11px;padding:5px 10px;" onclick="askAI('¿Cómo optimizar rutas de mis técnicos para reducir tiempo de viaje?')">Optimizar rutas</button>
+        </div>
+        <div class="chat-input-row">
+          <input class="inp" id="chat-input" placeholder="Pregúntale algo al asistente..." onkeydown="if(event.key==='Enter')sendChat()"/>
+          <button class="btn btn-primary" onclick="sendChat()">Enviar</button>
+        </div>
+        <div id="spinner-chat" class="spinner" style="margin-top:4px;">✦ Pensando...</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+const titles = {dashboard:'Dashboard',trabajos:'Trabajos',clientes:'Clientes (CRM)',estimados:'Estimados',facturas:'Facturas',pipeline:'Pipeline',agenda:'Agenda',whatsapp:'WhatsApp',asistente:'Asistente IA'};
+
+function showSection(id, el) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const sec = document.getElementById('sec-' + id);
+  if (sec) sec.classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('page-title').textContent = titles[id] || id;
+}
+
+function toast(msg) {
+  const t = document.getElementById('gtoast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function toggleClientLang(badge) {
+  const isEs = badge.classList.contains('lang-es');
+  badge.className = 'lang-badge ' + (isEs ? 'lang-en' : 'lang-es');
+  badge.textContent = isEs ? 'EN' : 'ES';
+  toast(isEs ? 'Idioma cambiado a English' : 'Idioma cambiado a Español');
+}
+
+// AGENDA
+let agendaSlot = 'Mar 4 · 10:00 AM';
+function selectAgendaSlot(el, day, time) {
+  document.querySelectorAll('.slot.selected').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  agendaSlot = day + ' · ' + time;
+  document.getElementById('agenda-slot').value = agendaSlot;
+  document.getElementById('agenda-confirm').classList.remove('show');
+}
+
+async function scheduleWithAI() {
+  const job = document.getElementById('agenda-job').value;
+  const tech = document.getElementById('agenda-tech').value;
+  const dur = document.getElementById('agenda-dur').value;
+  const lang = document.getElementById('agenda-lang').value;
+  const spinner = document.getElementById('spinner-agenda');
+  spinner.style.display = 'block';
+  document.getElementById('agenda-confirm').classList.remove('show');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 1000,
+        system: `You are the scheduling assistant for TradesPro, a plumbing, electrical and HVAC contractor. Write a short WhatsApp confirmation message (2-3 sentences) in ${lang === 'es' ? 'Spanish' : 'English'}. Sound like the company. No mention of AI. Return only JSON: {"msg":"..."}`,
+        messages: [{role:'user', content:`Job: ${job}. Tech: ${tech}. Time: ${agendaSlot}. Duration: ${dur}.`}]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content && data.content[0] ? data.content[0].text : '{}';
+    let parsed; try { parsed = JSON.parse(raw.replace(/```json|```/g,'').trim()); } catch(e) { parsed = {msg: raw}; }
+    document.getElementById('ac-job').textContent = job;
+    document.getElementById('ac-tech').textContent = tech;
+    document.getElementById('ac-slot').textContent = agendaSlot;
+    document.getElementById('ac-msg').textContent = parsed.msg || raw;
+    document.getElementById('agenda-confirm').classList.add('show');
+  } catch(e) { toast('Error de conexión. Intenta de nuevo.'); }
+  spinner.style.display = 'none';
+}
+
+function confirmAgenda() {
+  document.getElementById('agenda-confirm').classList.remove('show');
+  toast('Trabajo programado y cliente notificado');
+}
+
+// WHATSAPP
+let waLang = 'es';
+function onWaClientChange() {
+  const v = document.getElementById('wa-client').value;
+  waLang = v.split('|')[1] || 'es';
+  document.getElementById('wa-lang-status').textContent = waLang === 'es' ? 'Español' : 'English';
+  document.getElementById('wa-msg').value = '';
+}
+
+async function simulateWaReply() {
+  const v = document.getElementById('wa-client').value;
+  const clientName = v.split('|')[0];
+  const msg = document.getElementById('wa-sim-msg').value.trim();
+  if (!msg) return;
+  const msgs = document.getElementById('wa-msgs');
+  const out = document.createElement('div');
+  out.className = 'bubble out';
+  out.innerHTML = msg + '<div class="btime">Ahora ✓✓</div>';
+  msgs.appendChild(out); msgs.scrollTop = msgs.scrollHeight;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 1000,
+        system: 'You are the assistant for TradesPro (plumbing, HVAC, electrical). Detect the language of the client message and reply naturally in that same language, as the company. Max 2 sentences. No mention of AI. Return only JSON: {"lang":"es"or"en","reply":"..."}',
+        messages: [{role:'user', content:`Client message: "${msg}"`}]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content && data.content[0] ? data.content[0].text : '{}';
+    let parsed; try { parsed = JSON.parse(raw.replace(/```json|```/g,'').trim()); } catch(e) { parsed = {lang:'es', reply: raw}; }
+    waLang = parsed.lang || 'es';
+    document.getElementById('wa-lang-status').textContent = waLang === 'es' ? 'Español detectado' : 'English detected';
+    setTimeout(() => {
+      const inn = document.createElement('div');
+      inn.className = 'bubble in';
+      inn.innerHTML = (parsed.reply || '') + '<div class="btime">Ahora ✓✓</div>';
+      msgs.appendChild(inn); msgs.scrollTop = msgs.scrollHeight;
+      toast(waLang === 'es' ? `Idioma guardado: Español (${clientName})` : `Language saved: English (${clientName})`);
+    }, 500);
+  } catch(e) { toast('Error al conectar.'); }
+}
+
+async function generateWaMsg() {
+  const v = document.getElementById('wa-client').value;
+  const client = v.split('|')[0];
+  const type = document.getElementById('wa-type').value;
+  const spinner = document.getElementById('spinner-wa');
+  spinner.style.display = 'block';
+  document.getElementById('wa-msg').value = '';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 1000,
+        system: `You are the messaging assistant for TradesPro. Write a short WhatsApp message (max 3 sentences) in ${waLang === 'es' ? 'Spanish' : 'English'}, as the company. No mention of AI.`,
+        messages: [{role:'user', content:`Type: "${type}" for client ${client}.`}]
+      })
+    });
+    const data = await res.json();
+    document.getElementById('wa-msg').value = data.content && data.content[0] ? data.content[0].text : '';
+  } catch(e) { toast('Error al conectar.'); }
+  spinner.style.display = 'none';
+}
+
+function sendWaMsg() {
+  const v = document.getElementById('wa-client').value;
+  const client = v.split('|')[0];
+  const msg = document.getElementById('wa-msg').value.trim();
+  if (!msg) return;
+  const msgs = document.getElementById('wa-msgs');
+  const inn = document.createElement('div');
+  inn.className = 'bubble in';
+  inn.innerHTML = msg + '<div class="btime">Ahora ✓✓</div>';
+  msgs.appendChild(inn); msgs.scrollTop = msgs.scrollHeight;
+  document.getElementById('wa-msg').value = '';
+  toast('Mensaje enviado a ' + client);
+}
+
+// CHAT IA
+async function askAI(q) {
+  document.getElementById('chat-input').value = q;
+  await sendChat();
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  const container = document.getElementById('chat-msgs');
+  const userEl = document.createElement('div');
+  userEl.className = 'chat-msg user';
+  userEl.textContent = msg;
+  container.appendChild(userEl);
+  container.scrollTop = container.scrollHeight;
+  const spinner = document.getElementById('spinner-chat');
+  spinner.style.display = 'block';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 1000,
+        system: 'Eres el asistente IA de TradesPro, app para contratistas de plomería, electricidad y HVAC en EE.UU. Responde en español, de forma concisa y práctica. Máximo 4 oraciones salvo que pidan más detalle.',
+        messages: [{role:'user', content: msg}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content && data.content[0] ? data.content[0].text : 'Error al conectar.';
+    const botEl = document.createElement('div');
+    botEl.className = 'chat-msg bot';
+    botEl.textContent = text;
+    container.appendChild(botEl);
+  } catch(e) {
+    const errEl = document.createElement('div');
+    errEl.className = 'chat-msg bot';
+    errEl.textContent = 'Error de conexión. Intenta de nuevo.';
+    container.appendChild(errEl);
+  }
+  spinner.style.display = 'none';
+  container.scrollTop = container.scrollHeight;
+}
+
+function generateEstimate() {
+  showSection('asistente', document.querySelector('[onclick*=asistente]'));
+  setTimeout(() => { document.getElementById('chat-input').value = 'Genera un estimado detallado para instalación de A/C 3 toneladas en casa residencial en Orlando FL'; sendChat(); }, 300);
+}
+</script>
+</body>
+</html>
